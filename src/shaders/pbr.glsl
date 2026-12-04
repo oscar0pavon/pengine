@@ -28,8 +28,51 @@ const float PI = 3.14159265;
 #ifdef SHADOWS
 layout(set = 2, binding = 0) uniform Shadow {
     mat4 light_view_projection;
+    mat4 view_projection;
+    mat4 inverse_view_projection;
+    vec4 occlusion;
 } shadow;
 layout(set = 2, binding = 1) uniform sampler2DShadow shadow_map;
+layout(set = 2, binding = 2) uniform sampler2D camera_depth;
+
+const int OCCLUSION_SAMPLES = 16;
+const float OCCLUSION_STRENGTH = 1.8;
+
+//how much of the light around position reaches it: points are tried in the
+//hemisphere over it, and one behind what the camera sees is a hidden one
+float ambient_light(vec3 position, vec3 n) {
+    float radius = shadow.occlusion.x;
+    if (radius <= 0.0)
+        return 1.0;
+
+    vec3 side = normalize(abs(n.z) < 0.9 ? cross(n, vec3(0.0, 0.0, 1.0))
+                                          : cross(n, vec3(1.0, 0.0, 0.0)));
+    vec3 up = cross(n, side);
+    //turns the spiral differently on each pixel, which trades bands for grain
+    float turn = 6.2831853 * fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+
+    float hidden = 0.0;
+    for (int i = 0; i < OCCLUSION_SAMPLES; i++) {
+        float step = (float(i) + 0.5) / float(OCCLUSION_SAMPLES);
+        float angle = turn + float(i) * 2.3999632;
+        float flatness = sqrt(step);
+        vec3 direction = side * cos(angle) * flatness + up * sin(angle) * flatness
+                       + n * sqrt(1.0 - step);
+        vec3 point = position + n * radius * 0.04 + direction * radius * mix(0.15, 1.0, step);
+
+        vec4 clip = shadow.view_projection * vec4(point, 1.0);
+        vec3 projected = clip.xyz / clip.w;
+        vec2 uv = projected.xy * 0.5 + 0.5;
+        float depth = texture(camera_depth, uv).r;
+        if (depth >= projected.z)
+            continue;
+
+        vec4 seen = shadow.inverse_view_projection * vec4(projected.xy, depth, 1.0);
+        //what is far in front is another object, not a neighbour
+        hidden += 1.0 - smoothstep(radius, 2.0 * radius, distance(seen.xyz / seen.w, position));
+    }
+    return clamp(1.0 - OCCLUSION_STRENGTH * hidden / float(OCCLUSION_SAMPLES), 0.0, 1.0);
+}
 
 //how much of the sun reaches position: the map compared around it, which
 //softens the edge
@@ -50,6 +93,10 @@ float sunlight(vec3 position) {
 }
 #else
 float sunlight(vec3 position) {
+    return 1.0;
+}
+
+float ambient_light(vec3 position, vec3 n) {
     return 1.0;
 }
 #endif
@@ -159,6 +206,7 @@ void main() {
                                  roughness * environment.settings.y).rgb;
     vec3 specular_light = reflection * environment_brdf(f0, roughness, n_dot_v);
 
-    vec3 color = direct + diffuse_light + specular_light + material.emissive.rgb;
+    float open = ambient_light(world_position, normalize(world_normal));
+    vec3 color = direct + (diffuse_light + specular_light) * open + material.emissive.rgb;
     out_color = vec4(tonemap(color * environment.settings.x), 1.0);
 }

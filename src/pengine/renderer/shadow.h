@@ -30,6 +30,10 @@ typedef struct PShadowMap {
   //set 2 of pe_vk_pipeline_layout_pbr_shadow
   VkDescriptorSet set;
 
+  //reads the depth as it is, for the ambient occlusion
+  VkSampler depth_sampler;
+  float occlusion_radius;
+
   mat4 light_view_projection;
 } PShadowMap;
 
@@ -46,6 +50,17 @@ void pe_shadow_map_create(PShadowMap *shadow, u32 size);
 //call it before the first one
 void pe_shadow_map_aim(PShadowMap *shadow, vec3 toward_light, vec3 centre,
                        float radius);
+
+/* Screen space ambient occlusion of what is drawn with shadow->set. It reads
+ * the depth seen by the camera, kept in a second map whose casters are the
+ * whole scene. radius is how far, in world units, a surface hides another from
+ * the light around it. Call before the first frame. */
+void pe_shadow_map_occlude(PShadowMap *shadow, PShadowMap *camera_depth,
+                           float radius);
+
+//when the camera moves, and once after pe_shadow_map_occlude()
+void pe_shadow_map_look(PShadowMap *shadow, PShadowMap *camera_depth,
+                        mat4 view_projection);
 
 //from pe_vk_draw_shadows: begin, one draw for each caster, end
 void pe_shadow_map_begin(PShadowMap *shadow, VkCommandBuffer command);

@@ -315,3 +315,5 @@ build again. `docs/android` and `docs/compile` describe the old APK packaging.
   `pe_parse_key_event()` matches on them.
 - Commit messages are lowercase imperative summaries with a prose body explaining the
   mechanism and consequence of the bug or change, not a bullet list of edits.
+
+Ambient occlusion is screen space and part of the shadow shader: `pe_shadow_map_occlude` binds a second map that holds the depth seen by the camera, and `pe_shadow_map_look` gives it the camera matrix.

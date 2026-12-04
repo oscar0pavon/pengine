@@ -24,17 +24,28 @@ VkPipelineLayout pe_vk_pipeline_layout_pbr_shadow;
 void (*pe_vk_draw_shadows)(PRenderTarget *target, VkCommandBuffer *cmd_buffer,
                            uint32_t index) = NULL;
 
+//set 2 as the shaders see it
+typedef struct ShadowBlock {
+  mat4 light_view_projection;
+  mat4 view_projection;
+  mat4 inverse_view_projection;
+  //x: the radius of the ambient occlusion, 0 for none
+  vec4 occlusion;
+} ShadowBlock;
+
 static VkDescriptorSetLayout set_layout;
 static VkPipelineLayout caster_layout;
 
 static void create_layouts(void) {
-  VkDescriptorSetLayoutBinding bindings[2] = {
+  VkDescriptorSetLayoutBinding bindings[3] = {
       {0, VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER, 1, VK_SHADER_STAGE_FRAGMENT_BIT},
       {1, VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, 1,
+       VK_SHADER_STAGE_FRAGMENT_BIT},
+      {2, VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, 1,
        VK_SHADER_STAGE_FRAGMENT_BIT}};
   VkDescriptorSetLayoutCreateInfo set_info = {
       .sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_CREATE_INFO,
-      .bindingCount = 2,
+      .bindingCount = 3,
       .pBindings = bindings};
   VKVALID(vkCreateDescriptorSetLayout(vk_device, &set_info, NULL, &set_layout),
           "Can't create shadow descriptor set layout");
@@ -119,6 +130,11 @@ static void create_image(PShadowMap *shadow) {
       .compareOp = VK_COMPARE_OP_LESS_OR_EQUAL};
   VKVALID(vkCreateSampler(vk_device, &sampler, NULL, &shadow->sampler),
           "Can't create shadow sampler");
+
+  sampler.magFilter = sampler.minFilter = VK_FILTER_NEAREST;
+  sampler.compareEnable = VK_FALSE;
+  VKVALID(vkCreateSampler(vk_device, &sampler, NULL, &shadow->depth_sampler),
+          "Can't create depth sampler");
 }
 
 //the dependencies order the writes of this frame against the reads of the one
@@ -235,10 +251,32 @@ static void create_pipeline(PShadowMap *shadow) {
   vkDestroyShaderModule(vk_device, module, NULL);
 }
 
+static void write_depth(PShadowMap *shadow, PShadowMap *camera_depth) {
+  VkDescriptorImageInfo image = {
+      camera_depth->depth_sampler, camera_depth->view,
+      VK_IMAGE_LAYOUT_DEPTH_STENCIL_READ_ONLY_OPTIMAL};
+  VkWriteDescriptorSet write = {
+      .sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET,
+      .dstSet = shadow->set,
+      .dstBinding = 2,
+      .descriptorCount = 1,
+      .descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER,
+      .pImageInfo = &image};
+  vkUpdateDescriptorSets(vk_device, 1, &write, 0, NULL);
+}
+
+static void upload(PShadowMap *shadow, size_t offset, const void *data,
+                   size_t size) {
+  void *mapped;
+  vkMapMemory(vk_device, shadow->buffer.memory, offset, size, 0, &mapped);
+  memcpy(mapped, data, size);
+  vkUnmapMemory(vk_device, shadow->buffer.memory);
+}
+
 static void create_set(PShadowMap *shadow) {
   VkDescriptorPoolSize sizes[2] = {
       {VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER, 1},
-      {VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, 1}};
+      {VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, 2}};
   VkDescriptorPoolCreateInfo pool = {
       .sType = VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO,
       .maxSets = 1,
@@ -254,7 +292,8 @@ static void create_set(PShadowMap *shadow) {
   VKVALID(vkAllocateDescriptorSets(vk_device, &allocation, &shadow->set),
           "Can't allocate shadow descriptor set");
 
-  VkDescriptorBufferInfo buffer = {shadow->buffer.buffer, 0, sizeof(mat4)};
+  VkDescriptorBufferInfo buffer = {shadow->buffer.buffer, 0,
+                                   sizeof(ShadowBlock)};
   VkDescriptorImageInfo image = {
       shadow->sampler, shadow->view,
       VK_IMAGE_LAYOUT_DEPTH_STENCIL_READ_ONLY_OPTIMAL};
@@ -272,6 +311,8 @@ static void create_set(PShadowMap *shadow) {
        .descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER,
        .pImageInfo = &image}};
   vkUpdateDescriptorSets(vk_device, 2, writes, 0, NULL);
+  //unread until there is an occlusion, but it has to be valid
+  write_depth(shadow, shadow);
 }
 
 void pe_shadow_map_create(PShadowMap *shadow, u32 size) {
@@ -285,9 +326,11 @@ void pe_shadow_map_create(PShadowMap *shadow, u32 size) {
   create_image(shadow);
   create_render_pass(shadow);
   create_pipeline(shadow);
-  shadow->buffer =
-      pe_vk_create_buffer(sizeof(mat4), shadow->light_view_projection,
-                          VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT);
+  ShadowBlock block;
+  ZERO(block);
+  glm_mat4_identity(block.light_view_projection);
+  shadow->buffer = pe_vk_create_buffer(sizeof(block), &block,
+                                       VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT);
   create_set(shadow);
 }
 
@@ -307,10 +350,26 @@ void pe_shadow_map_aim(PShadowMap *shadow, vec3 toward_light, vec3 centre,
   glm_ortho_rh_zo(-radius, radius, -radius, radius, 0, radius * 4, projection);
   glm_mat4_mul(projection, view, shadow->light_view_projection);
 
-  void *data;
-  vkMapMemory(vk_device, shadow->buffer.memory, 0, sizeof(mat4), 0, &data);
-  memcpy(data, shadow->light_view_projection, sizeof(mat4));
-  vkUnmapMemory(vk_device, shadow->buffer.memory);
+  upload(shadow, 0, shadow->light_view_projection, sizeof(mat4));
+}
+
+void pe_shadow_map_occlude(PShadowMap *shadow, PShadowMap *camera_depth,
+                           float radius) {
+  shadow->occlusion_radius = radius;
+  write_depth(shadow, camera_depth);
+}
+
+void pe_shadow_map_look(PShadowMap *shadow, PShadowMap *camera_depth,
+                        mat4 view_projection) {
+  glm_mat4_copy(view_projection, camera_depth->light_view_projection);
+
+  ShadowBlock block;
+  ZERO(block);
+  glm_mat4_copy(view_projection, block.view_projection);
+  glm_mat4_inv(view_projection, block.inverse_view_projection);
+  block.occlusion[0] = shadow->occlusion_radius;
+  upload(shadow, offsetof(ShadowBlock, view_projection), block.view_projection,
+         sizeof(block) - offsetof(ShadowBlock, view_projection));
 }
 
 void pe_shadow_map_begin(PShadowMap *shadow, VkCommandBuffer command) {
@@ -354,6 +413,7 @@ void pe_shadow_map_destroy(PShadowMap *shadow) {
   vkDestroyFramebuffer(vk_device, shadow->framebuffer, NULL);
   vkDestroyRenderPass(vk_device, shadow->render_pass, NULL);
   vkDestroySampler(vk_device, shadow->sampler, NULL);
+  vkDestroySampler(vk_device, shadow->depth_sampler, NULL);
   vkDestroyImageView(vk_device, shadow->view, NULL);
   vkDestroyImage(vk_device, shadow->image, NULL);
   vkFreeMemory(vk_device, shadow->memory, NULL);
