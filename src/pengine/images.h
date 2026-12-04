@@ -31,6 +31,8 @@ int pe_load_image(const char* path, PImage* image);
 void free_image(PImage*);
 
 int pe_load_texture(const char* path, PTexture*);
+//a file that is not colour, see texture_load_from_memory_linear()
+int pe_load_texture_linear(const char* path, PTexture*);
 
 int pe_texture_white(PTexture*);
 

@@ -13,6 +13,7 @@ layout(set = 1, binding = 1) uniform sampler2D panorama;
 layout(push_constant) uniform Material {
     vec4 factors;
     vec4 emissive;
+    vec4 color;
 } material;
 
 layout(location = 0) in vec3 world_position;
@@ -174,7 +175,8 @@ vec3 tonemap(vec3 light) {
 }
 
 void main() {
-    vec3 base_color = texture(base_color_texture, in_uv).rgb * vertex_color;
+    vec3 base_color = texture(base_color_texture, in_uv).rgb * vertex_color
+                    * material.color.rgb;
     vec3 metal_rough = texture(metallic_roughness_texture, in_uv).rgb;
     float roughness = clamp(metal_rough.g * material.factors.y, 0.045, 1.0);
     float metallic = clamp(metal_rough.b * material.factors.x, 0.0, 1.0);

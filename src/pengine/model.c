@@ -480,7 +480,8 @@ static bool pe_load_image_texture(cgltf_image *image, bool linear,
 
   char path[1024];
   snprintf(path, sizeof(path), "%s%s", pe_model_directory, image->uri);
-  return pe_load_texture(path, out) != -1;
+  return (linear ? pe_load_texture_linear(path, out)
+                 : pe_load_texture(path, out)) != -1;
 }
 
 //the texture a slot of a part is drawn with, loaded once however many
@@ -531,6 +532,10 @@ static void pe_load_part_material(PModelPart *part, cgltf_material *material,
   part->material.roughness = 1;
   part->material.normal_scale = 1;
   glm_vec4_zero(part->material.emissive);
+  glm_vec4_one(part->material.color);
+  if (material != NULL && material->name != NULL)
+    snprintf(part->material_name, sizeof(part->material_name), "%s",
+             material->name);
 
   cgltf_texture_view *base = NULL, *metal_rough = NULL, *normal = NULL;
   if (material != NULL) {

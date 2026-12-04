@@ -420,6 +420,45 @@ void pe_vk_create_descriptor_sets(PModel *model, VkDescriptorSetLayout layout,
 //chain image, each pointing at the instance's uniform buffer and the part's
 //texture. the plain sets of the model are not used to draw it. call after the
 //uniform buffers are made
+static void pe_vk_model_part_write_descriptors(PModel *model, u32 part_index) {
+  u32 images = pe_vk_targets_max_images_count();
+  PModelPart *part = array_get(&model->parts, part_index);
+
+  for (u32 i = 0; i < images; i++) {
+    VkBuffer *buffer = array_get(&model->uniform_buffers, i);
+    VkDescriptorBufferInfo buffer_info = {
+        .buffer = *buffer, .offset = 0, .range = sizeof(PUniformBufferObject)};
+    const PTexture *textures[3] = {&part->texture, &part->metallic_roughness,
+                                   &part->normal};
+    VkDescriptorImageInfo image_info[3];
+    for (int t = 0; t < 3; t++) {
+      image_info[t].imageLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
+      image_info[t].imageView = textures[t]->image_view;
+      image_info[t].sampler = textures[t]->sampler;
+    }
+
+    VkDescriptorSet *set =
+        array_get(&model->part_descriptor_sets, part_index * images + i);
+    VkWriteDescriptorSet writes[4];
+    ZERO(writes);
+    writes[0].sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
+    writes[0].dstSet = *set;
+    writes[0].dstBinding = 0;
+    writes[0].descriptorType = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER;
+    writes[0].descriptorCount = 1;
+    writes[0].pBufferInfo = &buffer_info;
+    for (int t = 0; t < 3; t++) {
+      writes[t + 1].sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
+      writes[t + 1].dstSet = *set;
+      writes[t + 1].dstBinding = t + 1;
+      writes[t + 1].descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
+      writes[t + 1].descriptorCount = 1;
+      writes[t + 1].pImageInfo = &image_info[t];
+    }
+    vkUpdateDescriptorSets(vk_device, 4, writes, 0, NULL);
+  }
+}
+
 void pe_vk_model_parts_create_descriptors(PModel *model) {
   u32 images = pe_vk_targets_max_images_count();
   u32 sets = model->parts.count * images;
@@ -457,41 +496,18 @@ void pe_vk_model_parts_create_descriptors(PModel *model) {
                                    model->part_descriptor_sets.data),
           "Can't allocate descriptor sets of parts");
 
-  for (u32 part_index = 0; part_index < model->parts.count; part_index++) {
-    PModelPart *part = array_get(&model->parts, part_index);
+  for (u32 part = 0; part < model->parts.count; part++)
+    pe_vk_model_part_write_descriptors(model, part);
+}
 
-    for (u32 i = 0; i < images; i++) {
-      VkBuffer *buffer = array_get(&model->uniform_buffers, i);
-      VkDescriptorBufferInfo buffer_info = {
-          .buffer = *buffer, .offset = 0, .range = sizeof(PUniformBufferObject)};
-      const PTexture *textures[3] = {&part->texture, &part->metallic_roughness,
-                                     &part->normal};
-      VkDescriptorImageInfo image_info[3];
-      for (int t = 0; t < 3; t++) {
-        image_info[t].imageLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
-        image_info[t].imageView = textures[t]->image_view;
-        image_info[t].sampler = textures[t]->sampler;
-      }
-
-      VkDescriptorSet *set =
-          array_get(&model->part_descriptor_sets, part_index * images + i);
-      VkWriteDescriptorSet writes[4];
-      ZERO(writes);
-      writes[0].sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
-      writes[0].dstSet = *set;
-      writes[0].dstBinding = 0;
-      writes[0].descriptorType = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER;
-      writes[0].descriptorCount = 1;
-      writes[0].pBufferInfo = &buffer_info;
-      for (int t = 0; t < 3; t++) {
-        writes[t + 1].sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
-        writes[t + 1].dstSet = *set;
-        writes[t + 1].dstBinding = t + 1;
-        writes[t + 1].descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
-        writes[t + 1].descriptorCount = 1;
-        writes[t + 1].pImageInfo = &image_info[t];
-      }
-      vkUpdateDescriptorSets(vk_device, 4, writes, 0, NULL);
-    }
-  }
+void pe_vk_model_part_set_textures(PModel *model, u32 part_index,
+                                   const PTexture *color,
+                                   const PTexture *metallic_roughness,
+                                   const PTexture *normal) {
+  PModelPart *part = array_get(&model->parts, part_index);
+  vkDeviceWaitIdle(vk_device);
+  part->texture = *color;
+  part->metallic_roughness = *metallic_roughness;
+  part->normal = *normal;
+  pe_vk_model_part_write_descriptors(model, part_index);
 }

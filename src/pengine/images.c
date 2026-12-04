@@ -101,6 +101,30 @@ int pe_load_texture(const char* path, PTexture* new_texture){
     return 1;
 }
 
+int pe_load_texture_linear(const char* path, PTexture* new_texture){
+
+    PImage image;
+    ZERO(image);
+
+    if(pe_load_image(path, &image) == -1){
+        new_texture->id = -1;
+        return -1;
+    }
+
+    new_texture->width = image.width;
+    new_texture->heigth = image.heigth;
+
+    int result = pe_texture_upload_format(new_texture, &image,
+                                          VK_FORMAT_R8G8B8A8_UNORM);
+
+    free_image(&image);
+
+    if(result == -1)
+        return -1;
+
+    return 1;
+}
+
 //one white pixel, which a part with no texture of its own is drawn with so its
 //colour alone shows
 int pe_texture_white(PTexture* texture){

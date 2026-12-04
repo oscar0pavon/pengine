@@ -58,6 +58,8 @@ typedef struct PPartMaterial {
   float normal_scale;
   float unused;
   float emissive[4];
+  //multiplies the colour of the surface, white as loaded
+  float color[4];
 } PPartMaterial;
 
 typedef struct PModelPart {
@@ -73,6 +75,9 @@ typedef struct PModelPart {
   PTexture normal;
 
   PPartMaterial material;
+
+  //of the part's material in the file, empty when it has none
+  char material_name[32];
 
   //the sphere round the part's vertices, in the model's own axes: the centre in
   //xyz and the radius in w. a part that is wholly outside the view is not drawn

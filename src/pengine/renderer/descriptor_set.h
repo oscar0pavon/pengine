@@ -32,6 +32,14 @@ void pe_vk_descriptor_pool_create(PModel *model, PRenderTarget *target);
 //pe_vk_load_model() and pe_vk_model_instance() for a model that has them
 void pe_vk_model_parts_create_descriptors(PModel *model);
 
+//draws a part with other textures, once the gpu is idle: not to be called while
+//commands are recorded. the model does not take the textures over, and the
+//instances of a model share its parts but not what their sets point at
+void pe_vk_model_part_set_textures(PModel *model, u32 part,
+                                   const PTexture *color,
+                                   const PTexture *metallic_roughness,
+                                   const PTexture *normal);
+
 void pe_vk_descriptor_with_image_update(PModel *model, PRenderTarget *target);
 
 void pe_vk_create_descriptor_set_layout();
