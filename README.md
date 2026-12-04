@@ -199,3 +199,12 @@ void game_input() {
 `docs/` has more: `editor_commands.txt` and `editor_man.txt` on the editor,
 `android` and `compile` on the Android build. `code.txt` describes an older
 Element/Component frame flow that the engine no longer has.
+
+## License
+Copyright (C) Oscar Pavon
+
+Pavon Engine is free software, licensed under the GNU General Public License
+version 3 or (at your option) any later version. See [LICENSE](LICENSE).
+
+The single-file libraries that `./configure` fetches into `src/external` keep
+their own licenses.
