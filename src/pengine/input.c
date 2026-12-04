@@ -110,6 +110,8 @@ void pe_parse_mouse_button(uint32_t button_id, bool pressed){
 //pway and pway hands to pe_parse_key_event(). the X11 keymap this replaced
 //had to ask the server for a keycode per key, so it could only be built
 //after a window existed
+void (*pe_input_text)(const char *utf8, int len);
+
 void pe_input_init(){
     ZERO(input);
     ZERO(mouse);

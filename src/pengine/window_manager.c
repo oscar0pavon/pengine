@@ -66,6 +66,11 @@ static void pe_wm_key_event(uint32_t key_code, uint32_t state) {
   pe_parse_key_event(key_code, state);
 }
 
+static void pe_wm_text_event(const char *text, int len) {
+  if (pe_input_text)
+    pe_input_text(text, len);
+}
+
 static void pe_wm_focus_event(bool focused) {
   if (!focused)
     pe_release_all_input();
@@ -146,6 +151,7 @@ void pe_create_window(){
   pway = pway_init();
 
   pway->key = &pe_wm_key_event;
+  pway->input = &pe_wm_text_event;
   pway->exit = &pe_wm_exit_event;
   pway->focus = &pe_wm_focus_event;
   pway->resize = &pe_wm_resize_event;

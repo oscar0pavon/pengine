@@ -134,6 +134,10 @@ void pe_parse_key_event(unsigned int key_code, uint8_t type);
 //pressed until the key is pressed again
 void pe_release_all_input(void);
 
+//what the keyboard types, as utf8 and not terminated. editing keys come as
+//their control characters: "\b", "\r" and "\x1b". set it to receive text
+extern void (*pe_input_text)(const char *utf8, int len);
+
 void pe_parse_mouse_motion(float x, float y);
 void pe_parse_mouse_delta(float dx, float dy);
 void pe_parse_mouse_button(uint32_t button_id, bool pressed);
