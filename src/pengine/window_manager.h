@@ -14,6 +14,12 @@ bool is_wm_swapped();
 
 void pe_create_window();
 
+//returns the input thread from its wait for events
+void pe_wm_wake_input(void);
+
+//disconnects from the compositor, after vulkan has let go of the surface
+void pe_wm_close(void);
+
 void window_initialize_windows();
 
 void window_manager_create_editor_windows_data();

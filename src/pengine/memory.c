@@ -22,17 +22,22 @@ StackMemory engine_stack_memory;
 PoolMemory arrays_memory;
 
 // VERY IMPORTANT
-void pe_init_memory(int size_bytes){
+bool pe_init_memory(int size_bytes){
     if(size_bytes <= 0){
         LOG("ERROR pe_init_memory: size_bytes must be > 0\n");
-        return;
+        return false;
     }
     engine_memory = malloc(size_bytes);
+    if(engine_memory == NULL){
+        LOG("ERROR pe_init_memory: can not allocate %i bytes\n", size_bytes);
+        return false;
+    }
     memset(engine_memory,0,size_bytes);
     engine_memory_capacity = size_bytes;
     actual_free_memory = size_bytes;
     memory_marker = 0;
-
+    memory_used = 0;
+    return true;
 }
 
 

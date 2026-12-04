@@ -11,6 +11,8 @@
 
 typedef struct PGame{
 	char* name;
+	//bytes of the arena everything in the engine is allocated from, required
+	int memory_size;
 	void(*init)(void);
 	void(*update)(void);
 	void(*end)(void);

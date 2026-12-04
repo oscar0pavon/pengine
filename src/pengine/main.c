@@ -4,12 +4,11 @@
 #include <pengine/renderer/render_thread.h>
 #include <stdio.h>
 
-//INFO the signature pthread_create() wants, not a void() cast into place. the
-//return value is never read - the loop does not end - but a thread entry with
-//the wrong type is undefined behaviour, not a formality
+//INFO the signature pthread_create() wants, not a void() cast into place. a
+//thread entry with the wrong type is undefined behaviour, not a formality
 void *pe_input_thread(void *argument) {
 
-  for (;;) {
+  while (pe_running) {
     pe_wm_events_update();
     pe_wm_input_update();
     pe_game_input();
@@ -22,7 +21,8 @@ void pengine_run(PGame* created_game){
 
   game = created_game; 
 
-  pe_init();
+  if (!pe_init(game->memory_size))
+    return;
 
   pe_create_window();
 
@@ -54,6 +54,11 @@ void pengine_run(PGame* created_game){
 
   LOG("end pengine\n");
 
+  pe_wm_wake_input();
+  pthread_join(input_thread, NULL);
+
   pe_end();
+
+  pe_wm_close();
 
 }

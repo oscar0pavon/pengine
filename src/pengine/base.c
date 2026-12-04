@@ -12,9 +12,10 @@ void pe_end(){
     clear_engine_memory();
 }
 
-void pe_init() {
+bool pe_init(int memory_size) {
   LOG("Initializing pengine\n");
-  pe_init_memory(INIT_MEMORY); //VERY IMPORTANT
+  if (!pe_init_memory(memory_size)) //VERY IMPORTANT
+    return false;
 
   pe_init_arrays();
 
@@ -31,6 +32,5 @@ void pe_init() {
 
   LOG("pengine initialized\n");
 
- 
-
+  return true;
 }

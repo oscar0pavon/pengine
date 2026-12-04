@@ -1,8 +1,10 @@
 #ifndef PE_MEMORY_H
 #define PE_MEMORY_H
 
-//INFO pengine's own default for callers (like pe_init()) that have no
-//caller-specific size to pass. Not a limit any more - see engine_memory_capacity.
+#include <stdbool.h>
+
+//INFO for a game that streams a world. a smaller program should pass less to
+//pe_init(), since the whole arena is cleared at startup
 #define INIT_MEMORY 750000000
 
 
@@ -22,7 +24,7 @@ typedef struct PoolMemory{
     void* memory;
 }PoolMemory;
 
-void pe_init_memory(int size_bytes);
+bool pe_init_memory(int size_bytes);
 void* allocate_memory(int size);
 void clear_engine_memory();
 void engine_memory_free_to_marker(int);

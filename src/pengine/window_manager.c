@@ -4,6 +4,8 @@
 
 #include <stdatomic.h>
 #include <stdio.h>
+#include <sys/eventfd.h>
+#include <unistd.h>
 
 #include <pengine/engine.h>
 #include <pengine/game.h>
@@ -16,6 +18,8 @@
 #include <pengine/renderer/swap_chain.h>
 
 bool pe_wm_swapped = false;
+
+static int pe_wm_wake_fd = -1;
 
 //INFO the compositor's size, width in the high half and 0 for nothing
 //pending. pway calls resize() from the input thread, and rebuilding the swap
@@ -128,6 +132,15 @@ void pe_wm_events_update() {
   pway_handle_events();
 }
 
+void pe_wm_wake_input(void) {
+  eventfd_write(pe_wm_wake_fd, 1);
+}
+
+void pe_wm_close(void) {
+  pway_finish();
+  close(pe_wm_wake_fd);
+}
+
 void pe_create_window(){
 
   pway = pway_init();
@@ -146,6 +159,9 @@ void pe_create_window(){
   //hands to VkWaylandSurfaceKHR, so both would be driving one surface
   pway_create_window(game->name, INIT_WINDOW_SIZE_X, INIT_WINDOW_SIZE_Y);
   pway_set_app_id(game->name);
+
+  pe_wm_wake_fd = eventfd(0, EFD_CLOEXEC);
+  pway_set_app_fd(pe_wm_wake_fd);
 
   //INFO the camera aspect, the 2D projection and the viewport all read these,
   //so they come from the window rather than from a constant repeated here. pway

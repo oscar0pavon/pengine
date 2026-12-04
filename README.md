@@ -63,7 +63,9 @@ cd demos/chess
 It loads its models by relative path, so run it from its own directory.
 
 ## Write a game
-Fill a `PGame` with your callbacks and hand it to `pengine_run()`. The engine
+Fill a `PGame` with your callbacks and the memory the engine may use, and hand
+it to `pengine_run()`, which returns when the window closes. `memory_size` is the
+bytes of the arena the engine allocates from, and is required. The engine
 opens a Wayland window; set `is_drm_rendering = true` first to drive KMS
 itself instead.
 
@@ -133,6 +135,8 @@ void game_input() {}
 int main() {
   PGame game;
   ZERO(game);
+  game.name = "game";
+  game.memory_size = 64 * 1024 * 1024;
   game.init = &game_init;
   game.update = &game_update;
   game.draw = &game_draw;

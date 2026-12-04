@@ -251,6 +251,7 @@ int main() {
   PGame chess;
   ZERO(chess);
   chess.name = "Chess";
+  chess.memory_size = INIT_MEMORY;
   chess.update = &chess_loop;
   chess.init = &chess_init;
   chess.input = &chess_input;

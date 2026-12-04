@@ -100,7 +100,8 @@ state must run on the render thread — cross-thread work is queued as `PEThread
 
 ### Memory
 
-`memory.c` allocates one ~750 MB block up front (`INIT_MEMORY`) and hands out stack/pool
+`memory.c` allocates one block up front, of the size the application gives in
+`PGame.memory_size` (`INIT_MEMORY`, ~750 MB, for one that streams a world), and hands out stack/pool
 slices (`allocate_memory`, `allocate_stack_memory`, marker-based rewind). There is no
 `free()` for individual objects. `Array` (`array.h`) is the one container used everywhere;
 it lives in that arena and stores either values or pointers (`isPointerToPointer`).
