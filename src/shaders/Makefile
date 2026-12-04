@@ -15,6 +15,8 @@ vert_spv := $(vert:.vert=.spv)
 
 shaders: $(frag_spv) $(vert_spv)
 
+pbr_frag.spv pbr_shadow_frag.spv: pbr.glsl
+
 clean:
 	rm -f *.spv
 

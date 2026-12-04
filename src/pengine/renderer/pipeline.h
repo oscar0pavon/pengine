@@ -46,6 +46,15 @@ pe_vk_pipeline_get_default_color_blend(bool transparency);
 VkPipelineVertexInputStateCreateInfo
 pe_vk_pipeline_get_default_vertex_input(PVertexAtrributes *attributes);
 
+VkPipelineInputAssemblyStateCreateInfo
+pe_vk_pipeline_get_default_input_assembly(void);
+
+VkPipelineRasterizationStateCreateInfo
+pe_vk_pipeline_get_default_rasterization(void);
+
+VkPipelineDepthStencilStateCreateInfo
+pe_vk_pipeline_get_default_depth_stencil(void);
+
 void pe_vk_create_shader(PCreateShaderInfo *);
 
 void pe_vk_create_shader_instanced(PCreateShaderInfo *);

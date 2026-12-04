@@ -11,6 +11,9 @@ typedef struct PDrawModelCommand{
 
   //the environment a model of parts is lit by, bound as set 1
   VkDescriptorSet environment;
+
+  //PShadowMap.set, for a layout of pe_vk_pipeline_layout_pbr_shadow
+  VkDescriptorSet shadow;
 } PDrawModelCommand;
 
 void pe_vk_draw_simple_model(int i);

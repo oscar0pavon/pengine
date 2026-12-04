@@ -234,8 +234,8 @@ so a rough surface reflects a box-blurred panorama, not a true GGX lobe.
 `PSky` (`sky.h`) draws the same panorama behind everything. Shaders tonemap with
 ACES themselves, and write linear light since the swap chain is sRGB.
 
-Not done: alpha blended materials (glass draws opaque), occlusion maps, shadows,
-a prefiltered environment.
+Not done: alpha blended materials (glass draws opaque), occlusion maps, a
+prefiltered environment.
 
 Parts are indexed with 32 bits, since the vertices of a car do not fit 16, and
 each part has vertices of its own that are appended after the ones before it.
@@ -252,6 +252,15 @@ says how many the last draw sent. So a world made of many meshes in one glb is c
 and a world joined into one mesh is not.
 Models whose primitives share one set of vertices, the characters told apart by
 geoset, are not parts and load as they always did.
+
+### Shadows
+
+`renderer/shadow.h`: one depth map for one directional light, opt in. An application
+creates a `PShadowMap`, aims it before the first frame, records its casters from the
+`pe_vk_draw_shadows` hook (which runs before the main render pass), and draws what
+receives them with `pe_vk_pipeline_layout_pbr_shadow`, `pbr_shadow_frag.spv` and
+`PDrawModelCommand.shadow = map.set`. Only the sun is shadowed, not the panorama's
+light. Both PBR fragment shaders are `shaders/pbr.glsl`, with `SHADOWS` defined or not.
 
 ### Vehicle
 

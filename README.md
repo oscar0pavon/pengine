@@ -13,6 +13,7 @@ What it has to build a game with:
   based shading (metal and roughness, normal maps) lit by a high dynamic range
   panorama, which is also its sky
 - skinned and animated models
+- real time shadows of the sun
 - a raycast vehicle for cars
 - terrain, buildings and water streamed from World of Warcraft Classic tiles
 - text and interface quads

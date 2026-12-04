@@ -18,6 +18,7 @@
 #include "vk_images.h"
 
 #include "pengine/renderer/renderer.h"
+#include "shadow.h"
 #include "pengine/text.h"
 
 void (*pe_vk_draw_scene)(PRenderTarget *target, VkCommandBuffer *cmd_buffer,
@@ -75,6 +76,11 @@ static void pe_vk_draw_model_parts(PDrawModelCommand *draw_model) {
   vkCmdBindDescriptorSets(command, VK_PIPELINE_BIND_POINT_GRAPHICS,
                           draw_model->layout, 1, 1, &draw_model->environment, 0,
                           NULL);
+
+  if (draw_model->shadow != VK_NULL_HANDLE)
+    vkCmdBindDescriptorSets(command, VK_PIPELINE_BIND_POINT_GRAPHICS,
+                            draw_model->layout, 2, 1, &draw_model->shadow, 0,
+                            NULL);
 
   //the caller has put the camera in the uniform buffer object, which is what the
   //parts are tested against
@@ -254,6 +260,10 @@ void pe_vk_draw_frame(PRenderTarget *target) {
   //Vulkan does not allow that inside an active render pass instance, so this
   //has to run before pe_vk_start_render_pass() opens one, not after
   pe_text_sync();
+
+  //a render pass of its own, so before the main one begins
+  if (pe_vk_draw_shadows)
+    pe_vk_draw_shadows(target, &current_command, image_index);
 
   pe_vk_start_render_pass(target, current_command, image_index);//INFO this is where we draw things
 
