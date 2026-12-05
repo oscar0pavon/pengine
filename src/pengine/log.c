@@ -2,6 +2,8 @@
 
 #include <stdio.h>
 
+bool pe_debug;
+
 void pe_log(const char* text){
 
 	const char* path = "/storage/emulated/0/Download/test.txt";

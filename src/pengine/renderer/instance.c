@@ -1,3 +1,4 @@
+#include <pengine/log.h>
 #include "instance.h"
 #include "vulkan.h"
 
@@ -22,7 +23,7 @@ void pe_vk_create_instance() {
 
   uint32_t instance_layer_properties_count = 0;
   vkEnumerateInstanceLayerProperties(&instance_layer_properties_count, NULL);
-  LOG("VK instance layer count: %i\n", instance_layer_properties_count);
+  PE_DEBUG_LOG("VK instance layer count: %i\n", instance_layer_properties_count);
 
   VkLayerProperties layers_properties[instance_layer_properties_count];
   vkEnumerateInstanceLayerProperties(&instance_layer_properties_count,

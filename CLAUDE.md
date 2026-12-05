@@ -79,6 +79,9 @@ loads by name means adding a `#define file_*` line to that script. Most of the g
 have no in-tree user — they are there for the out-of-tree editor, so do not prune them just
 because nothing in this repo names them.
 
+Progress messages are `PE_DEBUG_LOG` and show only when the program runs with `PE_DEBUG`
+set (`PE_DEBUG=1 ./app`). Errors are `LOG` and always show.
+
 ## Architecture
 
 ### Program shape

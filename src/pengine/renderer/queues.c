@@ -1,3 +1,4 @@
+#include <pengine/log.h>
 #include "queues.h"
 #include "vulkan.h"
 
@@ -15,7 +16,7 @@ void pe_vk_queue_families_support() {
   uint32_t queue_family_count = 0;
   vkGetPhysicalDeviceQueueFamilyProperties(vk_physical_device,
                                            &queue_family_count, NULL);
-  LOG("Queue families count: %i\n", queue_family_count);
+  PE_DEBUG_LOG("Queue families count: %i\n", queue_family_count);
 
   VkQueueFamilyProperties q_families[queue_family_count];
   ZERO(q_families);
@@ -27,7 +28,7 @@ void pe_vk_queue_families_support() {
     if (property.queueFlags == VK_QUEUE_GRAPHICS_BIT) {
       q_graphic_family = i;
 
-      LOG("graphics queue found");
+      PE_DEBUG_LOG("graphics queue found");
     } else {
 
       // LOG("[X] No graphics queue found\n");

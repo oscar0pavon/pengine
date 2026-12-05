@@ -1,3 +1,4 @@
+#include <pengine/log.h>
 #include "content_manager.h"
 #include <string.h>
 #include "engine.h"
@@ -19,7 +20,7 @@ int content_manager_get_content_type_from_binary(const char *path) {
     close_file(&new_file);
     return -1;
   }
-  LOG("Pavon Binary loaded\n");
+  PE_DEBUG_LOG("Pavon Binary loaded\n");
   u32 binary_version;
   memcpy(&binary_version, new_file.data + 4, 4); // TODO: manage binary_versions
 
@@ -28,11 +29,11 @@ int content_manager_get_content_type_from_binary(const char *path) {
 
   u32 content_GUID;
   memcpy(&content_GUID, new_file.data + 12, 4);
-  LOG("Content GUID: %i\n", content_GUID);
+  PE_DEBUG_LOG("Content GUID: %i\n", content_GUID);
 
   u32 data_size;
   memcpy(&data_size, new_file.data + 16, 4);
-  LOG("Binary data size %i\n", data_size);
+  PE_DEBUG_LOG("Binary data size %i\n", data_size);
 
   u32 content_type;
   memcpy(&content_type, new_file.data + 20, 4);
@@ -54,7 +55,7 @@ int content_manager_load_content(const char* path){
         close_file(&new_file);
         return -1;
     }
-    LOG("Pavon Binary loaded\n");
+    PE_DEBUG_LOG("Pavon Binary loaded\n");
 	u32 binary_version;
 	memcpy(&binary_version,new_file.data+4,4);//TODO: manage binary_versions 
 
@@ -63,11 +64,11 @@ int content_manager_load_content(const char* path){
 
 	u32 content_GUID;
 	memcpy(&content_GUID,new_file.data+12,4);
-	LOG("Content GUID: %i\n",content_GUID);	
+	PE_DEBUG_LOG("Content GUID: %i\n",content_GUID);	
     
 	u32 data_size;
     memcpy(&data_size,new_file.data+16,4);
-	LOG("Binary data size %i\n",data_size);
+	PE_DEBUG_LOG("Binary data size %i\n",data_size);
 
 	
     u32 content_type;

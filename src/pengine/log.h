@@ -17,4 +17,15 @@
 
 #define LOGW(t) printf(t); printf("\n")
 
+#include <stdbool.h>
+
+//INFO progress messages only show when the program runs with PE_DEBUG set.
+//what went wrong is told with LOG() and always shows
+extern bool pe_debug;
+#define PE_DEBUG_LOG(...)                                                      \
+  do {                                                                         \
+    if (pe_debug)                                                              \
+      LOG(__VA_ARGS__);                                                        \
+  } while (0)
+
 #endif // !PE_LOG_H

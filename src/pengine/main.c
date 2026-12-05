@@ -1,3 +1,4 @@
+#include <pengine/log.h>
 #include "pengine/window_manager.h"
 #include <pengine/base.h>
 #include <pengine/engine.h>
@@ -52,7 +53,7 @@ void pengine_run(PGame* created_game){
 
   }
 
-  LOG("end pengine\n");
+  PE_DEBUG_LOG("end pengine\n");
 
   pe_wm_wake_input();
   pthread_join(input_thread, NULL);

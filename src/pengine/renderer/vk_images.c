@@ -302,7 +302,7 @@ void pe_vk_create_image(PImageCreateInfo *info) {
   }
 
   if(info->is_importable){
-    printf("File descriptor %i\n", info->import.file_descriptor);
+    PE_DEBUG_LOG("File descriptor %i\n", info->import.file_descriptor);
     info->import.info.sType = VK_STRUCTURE_TYPE_IMPORT_MEMORY_FD_INFO_KHR;
     info->import.info.handleType = VK_EXTERNAL_MEMORY_HANDLE_TYPE_DMA_BUF_BIT_EXT;
     info->import.info.fd = info->import.file_descriptor;

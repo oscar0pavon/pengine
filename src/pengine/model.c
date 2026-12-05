@@ -1,3 +1,4 @@
+#include <pengine/log.h>
 #include "model.h"
 #include "pengine/array.h"
 #include "renderer/vulkan.h"
@@ -131,7 +132,7 @@ void pe_load_attribute(Array* vertex_array, cgltf_attribute *attribute) {
 
   switch (attribute->type) {
   case cgltf_attribute_type_position: {
-    LOG("#### Vertex count: %i\n", (int)attribute->data->count);
+    PE_DEBUG_LOG("#### Vertex count: %i\n", (int)attribute->data->count);
     vec3 vertices_position[attribute->data->count];
     ZERO(vertices_position);
 
@@ -915,7 +916,7 @@ int pe_node_load(PModel* model, cgltf_node *in_cgltf_node) {
   }
 
   if (in_cgltf_node->mesh != NULL) {
-    LOG("Loading GLTF mesh\n");
+    PE_DEBUG_LOG("Loading GLTF mesh\n");
     // check_LOD_names(in_cgltf_node);
     pe_load_mesh(model, in_cgltf_node->mesh);
   }

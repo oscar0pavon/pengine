@@ -126,7 +126,7 @@ static bool load_tile(PTerrainWorld *world, const char *directory,
 
   free_surround(&surround);
   if (loaded)
-    LOG("terrain: tile %d,%d loaded in %.0f ms\n", tile_x, tile_y,
+    PE_DEBUG_LOG("terrain: tile %d,%d loaded in %.0f ms\n", tile_x, tile_y,
         (seconds_now() - started) * 1000);
   return loaded;
 }
@@ -140,7 +140,7 @@ static void unload_tile(PTerrainWorld *world, u32 index) {
   pe_vk_terrain_buildings_remove_tile(&world->buildings, &world->textures,
                                       tile->tile_x, tile->tile_y);
 
-  LOG("terrain: tile %d,%d unloaded\n", tile->tile_x, tile->tile_y);
+  PE_DEBUG_LOG("terrain: tile %d,%d unloaded\n", tile->tile_x, tile->tile_y);
   *tile = world->tiles[--world->tile_count];
 }
 

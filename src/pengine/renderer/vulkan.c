@@ -225,6 +225,6 @@ int pe_vk_init() {
     camera_init_with_size(&target->camera, target->width, target->heigth);
   }
 
-  LOG("Vulkan intialize [OK]\n");
+  PE_DEBUG_LOG("Vulkan intialize [OK]\n");
   return 0;
 }

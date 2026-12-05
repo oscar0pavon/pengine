@@ -88,7 +88,7 @@ void pe_th_exec_function(PEThreadID id , void(*function)() ){
 
 	if(id == pe_th_render_id){
 		//array_add(&render_thread_commads,&command);	
-		LOG("exec in renderen therd\n");
+		PE_DEBUG_LOG("exec in renderen therd\n");
 	}
 
 
@@ -111,7 +111,7 @@ void pe_th_exec_in_with_type(PEThreadID to_id , void(*func)(void*), void* argmen
 
 	if(to_id == pe_th_render_id){
 		//array_add(&render_thread_commads,&command);	
-		LOG("exec in renderen therd\n");
+		PE_DEBUG_LOG("exec in renderen therd\n");
 	}
 
 }
@@ -132,7 +132,7 @@ void pe_th_exec_in(PEThreadID to_id , void(*func)(void*), void* argment){
 
 	if(to_id == pe_th_render_id){
 		//array_add(&render_thread_commads,&command);	
-		LOG("exec in renderen therd\n");
+		PE_DEBUG_LOG("exec in renderen therd\n");
 	}
 }
 

@@ -1,3 +1,4 @@
+#include <pengine/log.h>
 #include "physical_devices.h"
 #include "vulkan.h"
 
@@ -12,7 +13,7 @@ void pe_vk_get_physical_device() {
   if (devices_count == 0)
     LOG("Not devices compatibles\n");
   else
-    printf("Devices count %i\n", devices_count);
+    PE_DEBUG_LOG("Devices count %i\n", devices_count);
 
   VkPhysicalDevice devices[devices_count];
   vkEnumeratePhysicalDevices(vk_instance, &devices_count, devices);
@@ -25,5 +26,5 @@ void pe_vk_get_physical_device() {
   VkPhysicalDeviceProperties properties;
   vkGetPhysicalDeviceProperties(vk_physical_device,&properties);
 
-  printf("Device: %s\n", properties.deviceName);
+  PE_DEBUG_LOG("Device: %s\n", properties.deviceName);
 }

@@ -160,7 +160,7 @@ void pe_vk_create_swapchain(PRenderTarget* target) {
   target->width = extent.width;
   target->heigth = extent.height;
 
-  LOG("Swap chain extent %i, %i\n", target->extent.width,
+  PE_DEBUG_LOG("Swap chain extent %i, %i\n", target->extent.width,
       target->extent.height);
   
   u32 getting_images_count = 0;
@@ -169,7 +169,7 @@ void pe_vk_create_swapchain(PRenderTarget* target) {
       vkGetSwapchainImagesKHR(vk_device, target->swap_chain, &getting_images_count, NULL),
       "Can't get swap chain images");
 
-  printf("Getting %i swapchain images\n", getting_images_count);
+  PE_DEBUG_LOG("Getting %i swapchain images\n", getting_images_count);
 
   //the count the driver reports is what the second call writes, and it is not
   //the minImageCount asked for above - mesa gave 5 here for a requested 4. it

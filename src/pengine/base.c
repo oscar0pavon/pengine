@@ -1,5 +1,7 @@
+#include <pengine/log.h>
 #include "engine.h"
 #include "text.h"
+#include <stdlib.h>
 
 //INFO called once, after pengine_run()'s main loop has already exited -
 //pe_terminate() is what breaks that loop by clearing pe_running. tearing
@@ -13,7 +15,8 @@ void pe_end(){
 }
 
 bool pe_init(int memory_size) {
-  LOG("Initializing pengine\n");
+  pe_debug = getenv("PE_DEBUG") != NULL;
+  PE_DEBUG_LOG("Initializing pengine\n");
   if (!pe_init_memory(memory_size)) //VERY IMPORTANT
     return false;
 
@@ -30,7 +33,7 @@ bool pe_init(int memory_size) {
   // pe_phy_init();
   pe_input_init();
 
-  LOG("pengine initialized\n");
+  PE_DEBUG_LOG("pengine initialized\n");
 
   return true;
 }

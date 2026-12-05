@@ -1,3 +1,4 @@
+#include <pengine/log.h>
 #include "display.h"
 
 #include "vulkan.h"
@@ -61,7 +62,7 @@ void vk_get_displays() {
   vkGetPhysicalDeviceDisplayPropertiesKHR(vk_physical_device, &display_count,
                                           NULL);
 
-  printf("Vulkan displays count: %i\n", display_count);
+  PE_DEBUG_LOG("Vulkan displays count: %i\n", display_count);
   if(display_count == 0){
     printf("None display detected. Exit\n");
     exit(1);
@@ -124,7 +125,7 @@ void vk_get_displays() {
     out->plane_index = plane_index;
     out->plane_stack_index = planes[plane_index].currentStackIndex;
 
-    printf("Display %i: %s %ix%i@%.1fHz, plane %i\n", pe_vk_displays_count,
+    PE_DEBUG_LOG("Display %i: %s %ix%i@%.1fHz, plane %i\n", pe_vk_displays_count,
            displays[i].displayName, out->extent.width, out->extent.height,
            chosen.parameters.refreshRate / 1000.f, plane_index);
 

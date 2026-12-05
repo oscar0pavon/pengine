@@ -259,7 +259,7 @@ void pe_vk_pipeline_create_pipelines() {
           "Can't create pipelines");
   for (int i = 0; i < pe_vk_pipeline_infos.count; i++)
     pe_vk_pipeline_register(*(VkPipeline *)array_get(&pe_graphics_pipelines, i));
-  LOG("Created %i pipelines\n", pe_vk_pipeline_infos.count);
+  PE_DEBUG_LOG("Created %i pipelines\n", pe_vk_pipeline_infos.count);
 }
 
 //create a default pipeline create info for 
